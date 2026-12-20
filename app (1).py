@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 from datetime import date
-
+import sqlite3
 st.set_page_config(
     page_title="SEEDWISE 2.0",
     page_icon="🌱",
