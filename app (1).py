@@ -1,4 +1,5 @@
 
+from supabase import create_client
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -6,6 +7,8 @@ import plotly.express as px
 from datetime import date
 
 st.set_page_config(
+
+    from supabase import create_client
     page_title="SEEDWISE 2.0",
     page_icon="🌱",
     layout="wide"
