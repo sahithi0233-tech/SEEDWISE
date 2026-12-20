@@ -189,6 +189,25 @@ if "seed_data" not in st.session_state:
 seed_data = st.session_state.seed_data.copy()
 
 # --------------------------------
+# LOAD DEMO LOTS INTO SQLITE
+# --------------------------------
+
+database_lots = load_seed_lots()
+
+if database_lots.empty:
+
+    for record in st.session_state.seed_data.to_dict("records"):
+        save_seed_lot(record)
+
+    database_lots = load_seed_lots()
+
+st.session_state.seed_data = database_lots
+seed_data = database_lots.copy()
+
+print("SEEDWISE DATABASE RECORDS:", len(seed_data))
+
+
+# --------------------------------
 # QUALITY ASSESSMENT
 # Illustrative demo criteria only
 # --------------------------------
