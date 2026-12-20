@@ -28,6 +28,90 @@ st.caption("SEED QUALITY & OPERATIONS INTELLIGENCE PLATFORM")
 # --------------------------------
 
 def initialize_database():
+    
+# --------------------------------
+# DATABASE SAVE AND RETRIEVE FUNCTIONS
+# --------------------------------
+
+def save_seed_lot(record):
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        INSERT OR REPLACE INTO seed_lots
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        record["Lot_ID"],
+        record["Crop"],
+        record["Germination_Percentage"],
+        record["Physical_Purity_Percentage"],
+        record["Moisture_Percentage"],
+        record["Seed_Vigour_Index"],
+        record["Storage_Months"],
+        record["Temperature_C"],
+        record["Relative_Humidity"]
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def load_seed_lots():
+
+    connection = sqlite3.connect("seedwise.db")
+
+    data = pd.read_sql_query(
+        "SELECT * FROM seed_lots",
+        connection
+    )
+
+    connection.close()
+
+    return data
+
+
+def save_lab_record(record):
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        INSERT INTO lab_records (
+            Lot_ID,
+            Test_Date,
+            Germination_Percentage,
+            Physical_Purity_Percentage,
+            Moisture_Percentage,
+            Seed_Vigour_Index,
+            Lab_Notes
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        record["Lot_ID"],
+        record["Test_Date"],
+        record["Germination_Percentage"],
+        record["Physical_Purity_Percentage"],
+        record["Moisture_Percentage"],
+        record["Seed_Vigour_Index"],
+        record["Lab_Notes"]
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def load_lab_records():
+
+    connection = sqlite3.connect("seedwise.db")
+
+    data = pd.read_sql_query(
+        "SELECT * FROM lab_records",
+        connection
+    )
+
+    connection.close()
+
+    return data
+
 
     connection = sqlite3.connect("seedwise.db")
 
