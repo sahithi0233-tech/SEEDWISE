@@ -9,6 +9,69 @@ from datetime import date
 
 st.set_page_config(
 
+# ---------------------------------
+# SEEDWISE USER AUTHENTICATION
+# ---------------------------------
+
+if "supabase_client" not in st.session_state:
+    try:
+        st.session_state.supabase_client = create_client(
+            st.secrets["SUPABASE_URL"],
+            st.secrets["SUPABASE_KEY"]
+        )
+    except Exception:
+        st.error("Unable to connect to the authentication service.")
+        st.stop()
+
+supabase = st.session_state.supabase_client
+
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if st.session_state.authenticated:
+    try:
+        supabase.auth.set_session(
+            st.session_state.access_token,
+            st.session_state.refresh_token
+        )
+    except Exception:
+        st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+
+    st.title("🌱 SEEDWISE Login")
+    st.write("Sign in to access the Seed Quality Intelligence Platform.")
+
+    with st.form("seedwise_login"):
+        email = st.text_input("Email address")
+        password = st.text_input("Password", type="password")
+
+        login = st.form_submit_button("Login")
+
+    if login:
+        try:
+            response = supabase.auth.sign_in_with_password({
+                "email": email,
+                "password": password
+            })
+
+            if response.session:
+                st.session_state.access_token = response.session.access_token
+                st.session_state.refresh_token = response.session.refresh_token
+                st.session_state.authenticated = True
+                st.rerun()
+
+        except Exception:
+            st.error("Login failed. Check your email and password.")
+
+    st.stop()
+
+if st.button("Logout"):
+    supabase.auth.sign_out()
+    for key in ["authenticated", "access_token", "refresh_token"]:
+        st.session_state.pop(key, None)
+    st.rerun()
+
     from supabase import create_client
     page_title="SEEDWISE 2.0",
     page_icon="🌱",
