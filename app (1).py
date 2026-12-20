@@ -1,6 +1,7 @@
 
 from supabase import create_client
 import streamlit as st
+from supabase import create_client
 import pandas as pd
 import numpy as np
 import plotly.express as px
