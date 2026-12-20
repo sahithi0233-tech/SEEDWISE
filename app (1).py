@@ -24,7 +24,119 @@ CROPS = {
 st.title("🌱 SEEDWISE 2.0")
 st.caption("SEED QUALITY & OPERATIONS INTELLIGENCE PLATFORM")
 # --------------------------------
+
+# --------------------------------
 # SQLITE DATABASE INITIALIZATION
+# --------------------------------
+
+def initialize_database():
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS seed_lots (
+            Lot_ID TEXT PRIMARY KEY,
+            Crop TEXT NOT NULL,
+            Germination_Percentage REAL,
+            Physical_Purity_Percentage REAL,
+            Moisture_Percentage REAL,
+            Seed_Vigour_Index REAL,
+            Storage_Months INTEGER,
+            Temperature_C REAL,
+            Relative_Humidity REAL
+        )
+    """)
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS lab_records (
+            Record_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Lot_ID TEXT NOT NULL,
+            Test_Date TEXT,
+            Germination_Percentage REAL,
+            Physical_Purity_Percentage REAL,
+            Moisture_Percentage REAL,
+            Seed_Vigour_Index REAL,
+            Lab_Notes TEXT,
+            FOREIGN KEY (Lot_ID) REFERENCES seed_lots(Lot_ID)
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+
+initialize_database()
+
+
+# --------------------------------
+# DATABASE SAVE AND RETRIEVE
+# --------------------------------
+
+def save_seed_lot(record):
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        INSERT OR REPLACE INTO seed_lots
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        record["Lot_ID"],
+        record["Crop"],
+        record["Germination_Percentage"],
+        record["Physical_Purity_Percentage"],
+        record["Moisture_Percentage"],
+        record["Seed_Vigour_Index"],
+        record["Storage_Months"],
+        record["Temperature_C"],
+        record["Relative_Humidity"]
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def load_seed_lots():
+
+    connection = sqlite3.connect("seedwise.db")
+    data = pd.read_sql_query("SELECT * FROM seed_lots", connection)
+    connection.close()
+
+    return data
+
+
+def save_lab_record(record):
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        INSERT INTO lab_records (
+            Lot_ID, Test_Date, Germination_Percentage,
+            Physical_Purity_Percentage, Moisture_Percentage,
+            Seed_Vigour_Index, Lab_Notes
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        record["Lot_ID"],
+        record["Test_Date"],
+        record["Germination_Percentage"],
+        record["Physical_Purity_Percentage"],
+        record["Moisture_Percentage"],
+        record["Seed_Vigour_Index"],
+        record["Lab_Notes"]
+    ))
+
+    connection.commit()
+    connection.close()
+
+
+def load_lab_records():
+
+    connection = sqlite3.connect("seedwise.db")
+    data = pd.read_sql_query("SELECT * FROM lab_records", connection)
+    connection.close()
+
+    return data
+
 # --------------------------------
 
 def initialize_database():
