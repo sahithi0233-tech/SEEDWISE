@@ -23,7 +23,49 @@ CROPS = {
 
 st.title("🌱 SEEDWISE 2.0")
 st.caption("SEED QUALITY & OPERATIONS INTELLIGENCE PLATFORM")
+# --------------------------------
+# SQLITE DATABASE INITIALIZATION
+# --------------------------------
 
+def initialize_database():
+
+    connection = sqlite3.connect("seedwise.db")
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS seed_lots (
+            Lot_ID TEXT PRIMARY KEY,
+            Crop TEXT NOT NULL,
+            Germination_Percentage REAL,
+            Physical_Purity_Percentage REAL,
+            Moisture_Percentage REAL,
+            Seed_Vigour_Index REAL,
+            Storage_Months INTEGER,
+            Temperature_C REAL,
+            Relative_Humidity REAL
+        )
+    """)
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS lab_records (
+            Record_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            Lot_ID TEXT NOT NULL,
+            Test_Date TEXT,
+            Germination_Percentage REAL,
+            Physical_Purity_Percentage REAL,
+            Moisture_Percentage REAL,
+            Seed_Vigour_Index REAL,
+            Lab_Notes TEXT,
+            FOREIGN KEY (Lot_ID) REFERENCES seed_lots(Lot_ID)
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+
+initialize_database()
+
+st.sidebar.success("Database initialized")
 # --------------------------------
 # SYNTHETIC DEMONSTRATION DATABASE
 # --------------------------------
